@@ -1,0 +1,63 @@
+version: '3.9'
+
+services:
+  back_laravel:
+    container_name: back_laravel
+    build:
+      context: ./
+      dockerfile: laravel.dockerfile
+    image: back_laravel
+    restart: unless-stopped
+    working_dir: /var/www/html
+    volumes:
+      - ./:/var/www/html
+    networks:
+      - lan_network
+
+  front_angular:
+    container_name: front_angular
+    build:
+      context: ../front_angular
+      dockerfile: angular.dockerfile
+    volumes:
+      - ../front_angular:/app:cached
+    expose:
+      - "80"
+    restart: always
+    ports:
+      - "3000:3000"
+    networks:
+      - lan_network
+
+  base_datos_mysql:
+    container_name: base_datos_mysql
+    image: mysql
+    volumes:
+      - ../mysql:/var/lib/mysql
+    restart: unless-stopped
+    ports:
+      - 3306:3306
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: laravelBD
+      MYSQL_USER: root1
+      MYSQL_PASSWORD: root1
+    networks:
+      - lan_network
+
+  webserver_nginx:
+    container_name: webserver_nginx
+    build:
+      context: ./nginx
+      dockerfile: nginx.dockerfile
+    depends_on:
+      - back_laravel
+      - front_angular
+    restart: unless-stopped
+    ports: 
+      - "888:80"
+    networks:
+      - lan_network
+
+networks:
+  lan_network:
