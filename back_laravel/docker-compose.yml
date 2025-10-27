@@ -29,8 +29,8 @@ services:
     networks:
       - lan_network
 
-  base_datos_mysql:
-    container_name: base_datos_mysql
+  base_datos_mysql1:
+    container_name: base_datos_mysql1
     image: mysql
     volumes:
       - ../mysql:/var/lib/mysql
@@ -55,7 +55,7 @@ services:
       - front_angular
     restart: unless-stopped
     ports: 
-      - "888:80"
+      - "80:80"
     networks:
       - lan_network
 
